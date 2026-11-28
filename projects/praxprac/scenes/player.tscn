@@ -106,14 +106,14 @@ autoplay = "idle"
 position = Vector2(-1.5, -4)
 shape = SubResource("RectangleShape2D_obr4f")
 
-[node name="pillarDetect" type="Area2D" parent="."]
+[node name="pickupDetect" type="Area2D" parent="."]
 collision_layer = 4
 collision_mask = 4
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="pillarDetect"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="pickupDetect"]
 position = Vector2(-1.41233, -8.3611)
 shape = SubResource("RectangleShape2D_g2els")
 
-[connection signal="body_entered" from="pillarDetect" to="." method="_on_pillar_detect_body_entered"]
-[connection signal="body_exited" from="pillarDetect" to="." method="_on_pillar_detect_body_exited"]
+[connection signal="body_entered" from="pickupDetect" to="." method="_on_pillar_detect_body_entered"]
+[connection signal="body_exited" from="pickupDetect" to="." method="_on_pillar_detect_body_exited"]

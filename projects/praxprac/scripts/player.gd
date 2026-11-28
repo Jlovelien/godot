@@ -21,7 +21,15 @@ var OBJECT_THROW_STRENGTH: float = 150.0
 var object_hovering: Array[Node2D] = []
 var held_object: Node2D = null
 var look_dir_x: int = 1
-@onready var pillar_detect: Area2D = $pillarDetect
+@onready var pickupDetect: Area2D = $pickupDetect
+
+#Pillar attachments
+var candidatePillars: Array[Node2D] = []
+var canAttach: bool = false
+var candidateMirrorPositions: Array[Vector2] = []
+var pillarPlace: Vector2
+var place_i: int = 0
+var placementPreview: Sprite2D
 
 func _get_aim_direction() -> Vector2:
 	var rx = Input.get_action_strength("aim_right") - Input.get_action_strength("aim_left")
@@ -81,8 +89,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# Sync object_hovering with what's currently overlapping the detection area
-	if pillar_detect:
-		var overlapping_bodies = pillar_detect.get_overlapping_bodies()
+	if pickupDetect:
+		var overlapping_bodies = pickupDetect.get_overlapping_bodies()
 		# Add any new bodies that are in group "can_pickup" and not held
 		for body in overlapping_bodies:
 			if body.is_in_group("can_pickup") and body != held_object:
@@ -103,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_play_loop("idle")
 
-	#Pickup pillar logic
+	#Pickup object logic; was originally just picking up pillars
 	if Input.is_action_just_pressed("pickUp"):
 		if object_hovering.size() > 0:
 			var object = object_hovering[0]
@@ -126,9 +134,93 @@ func _physics_process(delta: float) -> void:
 					# throw with 360-degree aiming
 					var throw_direction = _get_throw_direction()
 					var throw_velocity = throw_direction * OBJECT_THROW_STRENGTH
-					print("PLAYER: throwing held object", held_object.name, "throw=", throw_velocity)
+					#debug regarding object throwing velocity
+					#print("PLAYER: throwing held object", held_object.name, "throw=", throw_velocity)
 					held_object.get_node("throwLogic").throw(throw_velocity.x, throw_velocity.y)
 					held_object = null
+
+	#Pillar attach logic
+	
+	#Start with shared detection logic
+		#Made into array for future-proofing for now
+	# Reset each frame
+	candidatePillars.clear()
+	candidateMirrorPositions.clear()
+	#Add attachable pillars into array
+	for candidateBody in object_hovering:
+		if candidateBody.is_in_group("pillarAttach"):
+			candidatePillars.append(candidateBody)
+	# Check if holding mirror and near a pillar
+	if held_object != null and held_object.is_in_group("mirrorMount") and candidatePillars.size() > 0:
+		canAttach = true
+	else: 
+		canAttach = false
+		
+	#Position logic
+	if canAttach == true:
+		#Add default positions
+		candidateMirrorPositions.append(Vector2(30, 0))
+		candidateMirrorPositions.append(Vector2(-30, 0))
+		#Add section positions
+		for pillarSec in candidatePillars[0].get_children():
+			#Check if it's an actual pillar section and make name into string
+			if pillarSec is CharacterBody2D:
+				var sectionName := str(pillarSec.name)
+				#Check if string excludes default pillar, which is under map
+				if sectionName.begins_with("pillarSection_"):
+					var intCheck := sectionName.trim_prefix("pillarSection_")
+					#Actually add position to canddiateMirrors
+					if intCheck.is_valid_int():
+						var section: CharacterBody2D = pillarSec
+						candidateMirrorPositions.append(section.position + Vector2(30, 0))
+						candidateMirrorPositions.append(section.position + Vector2(-30, 0))
+	
+	#Preview logic
+	if candidateMirrorPositions.size() > 0:
+		var numPositions := candidateMirrorPositions.size()
+		if Input.is_action_just_pressed("raisePlace"):
+			place_i = (place_i + 1) % numPositions
+		elif Input.is_action_just_pressed("lowerPlace"):
+			place_i = (place_i - 1) % numPositions
+		place_i = posmod(place_i, numPositions)
+		pillarPlace = candidateMirrorPositions[place_i]
+		# When canAttach first becomes true:
+		if placementPreview == null:
+			placementPreview = Sprite2D.new()
+			placementPreview.texture = preload("res://assets/hud_x.png")
+			placementPreview.modulate.a = 0.5
+			placementPreview.scale = Vector2(0.25, 0.25)
+			candidatePillars[0].add_child(placementPreview)
+		placementPreview.visible = true
+		placementPreview.position = pillarPlace
+	elif placementPreview != null:
+		placementPreview.visible = false
+	
+	#Attach logic (entirely LLM-based; I was fatigued)
+	if canAttach and not candidateMirrorPositions.is_empty() and Input.is_action_just_pressed("attach"):
+		var mirror_body := held_object as CharacterBody2D
+		if mirror_body == null:
+			push_error("The held mountable mirror must be a CharacterBody2D.")
+			return
+		var mirror_controller := mirror_body as MirrorMainCB
+		if mirror_controller == null:
+			push_error("The held mirror is missing its MirrorMainCB movement script.")
+			return
+		var mirror_throw_logic := mirror_body.get_node_or_null("throwLogic") as throwLogic
+		if mirror_throw_logic == null:
+			push_error("The held mirror is missing its throwLogic node.")
+			return
+
+		var selected_pillar: Node2D = candidatePillars[0]
+		mirror_body.reparent(selected_pillar)
+		mirror_body.position = candidateMirrorPositions[place_i]
+		mirror_body.velocity = Vector2.ZERO
+		mirror_controller.is_attached = true
+		mirror_throw_logic.held_by = null
+		mirror_throw_logic.set_physics_process(false)
+		mirror_body.remove_from_group("can_pickup")
+		held_object = null
+		placementPreview.visible = false
 
 	# Down d-pad "doNotThrow" drops block
 	if Input.is_action_just_pressed("doNotThrow"):
@@ -167,13 +259,12 @@ func _ready() -> void:
 		# ensure the marker starts on the correct side
 		spawn_point.position = Vector2(_spawn_offset_x * facing, spawn_point.position.y)
 
-
-func _on_pillar_detect_body_entered(body: Node2D) -> void:
+func _on_pickup_detect_body_entered(body: Node2D) -> void:
 	# Handled by continuous sync in _physics_process now, but keep for backwards compatibility
 	if body.is_in_group("can_pickup"):
-		print("PILLAR ENTERED:", body.name, "in_group_can_pickup=", body.is_in_group("can_pickup"))
+		print("PICKUP ENTERED:", body.name, "in_group_can_pickup=", body.is_in_group("can_pickup"))
 
-func _on_pillar_detect_body_exited(body: Node2D) -> void:
+func _on_pickup_detect_body_exited(body: Node2D) -> void:
 	# Handled by continuous sync in _physics_process now
 	if body.is_in_group("can_pickup"):
-		print("PILLAR EXITED:", body.name)
+		print("PICKUP EXITED:", body.name)

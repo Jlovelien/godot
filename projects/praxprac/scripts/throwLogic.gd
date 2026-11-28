@@ -30,7 +30,8 @@ func _physics_process(delta: float) -> void:
 		var sprite := get_parent().get_node_or_null("pillarSprite")
 		var collider := get_parent().get_node_or_null("pillarCollide")
 		var t: float = clamp(position_lerp_weight * delta, 0.0, 1.0)
-		print("HOLD:", get_parent().name, "parent_pos=", get_parent().global_position, "->", target_pos, "t=", t, "holder_pos=", held_by.global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null)
+		#debug code
+		#print("HOLD:", get_parent().name, "parent_pos=", get_parent().global_position, "->", target_pos, "t=", t, "holder_pos=", held_by.global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null)
 		# one-shot misalignment debug
 		if not _printed_hold_once:
 			var child_global: Vector2 = sprite.global_position if sprite else (collider.global_position if collider else get_parent().global_position)
@@ -59,7 +60,8 @@ func pickup(holder: Node2D) -> void:
 	var sprite := get_parent().get_node_or_null("pillarSprite")
 	var collider := get_parent().get_node_or_null("pillarCollide")
 	var desired_global: Vector2 = holder.global_position + hold_offset
-	print("PICKUP BEFORE: parent=", get_parent().name, "parent_pos=", get_parent().global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null, "desired_global=", desired_global)
+	#debug code
+	#print("PICKUP BEFORE: parent=", get_parent().name, "parent_pos=", get_parent().global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null, "desired_global=", desired_global)
 	# Move parent and adjust sprite so the visible sprite lands at desired_global
 	if sprite:
 		# Save original local position and snap sprite to local (0,0) so its global is the parent's global
@@ -77,7 +79,8 @@ func pickup(holder: Node2D) -> void:
 	if collider:
 		_collider_orig_local_pos = collider.position
 		collider.position = Vector2.ZERO
-	print("PICKUP AFTER: parent_pos=", get_parent().global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null, "holder_pos=", holder.global_position)
+	#debug code
+	#print("PICKUP AFTER: parent_pos=", get_parent().global_position, "sprite_global=", sprite.global_position if sprite else null, "collider_global=", collider.global_position if collider else null, "holder_pos=", holder.global_position)
 	
 func drop(global_pos: Vector2) -> void:
 	held_by = null
@@ -109,7 +112,8 @@ func drop(global_pos: Vector2) -> void:
 		if collider and sprite.texture:
 			var sprite_height = sprite.texture.get_height() * sprite.scale.y
 			collider.position.y = sprite_height / 2.0
-		print("DROP: sprite_global=", sprite.global_position, "visible=", sprite.visible)
+		#debug code
+		#print("DROP: sprite_global=", sprite.global_position, "visible=", sprite.visible)
 	
 func throw(throw_x: float, throw_height: float) -> void:
 	# restore visuals/collider similar to drop
