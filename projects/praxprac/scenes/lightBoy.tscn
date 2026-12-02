@@ -6,10 +6,14 @@
 [ext_resource type="Texture2D" uid="uid://dix7hekigmub" path="res://assets/background_cloudB.png" id="4_otl2l"]
 [ext_resource type="Texture2D" uid="uid://c411bfljow5q4" path="res://assets/background_cloudA.png" id="5_g2qav"]
 
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_1dgru"]
+normal = Vector2(-3.53174e-09, -1)
+distance = 1.20546
+
 [sub_resource type="TileMapPattern" id="TileMapPattern_uchep"]
 tile_data = PackedInt32Array(0, 262144, 6, 1, 327680, 6, 2, 393216, 6)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6plqa"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1dgru"]
 texture = ExtResource("2_6gmyu")
 separation = Vector2i(1, 1)
 texture_region_size = Vector2i(18, 18)
@@ -247,12 +251,8 @@ texture_region_size = Vector2i(18, 18)
 [sub_resource type="TileSet" id="TileSet_ys2th"]
 tile_size = Vector2i(18, 18)
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_6plqa")
+sources/0 = SubResource("TileSetAtlasSource_1dgru")
 pattern_0 = SubResource("TileMapPattern_uchep")
-
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_1dgru"]
-normal = Vector2(-3.53174e-09, -1)
-distance = 1.20546
 
 [node name="lightBoy" type="Node2D"]
 
@@ -264,10 +264,6 @@ up_direction = Vector2(0, -1)
 [node name="lightSpawn" type="Marker2D" parent="Player"]
 gizmo_extents = 64.0
 
-[node name="TileMapLayer" type="TileMapLayer" parent="."]
-tile_map_data = PackedByteArray("AAD5/wMAAAABAAAAAAD6/wMAAAACAAAAAAD7/wMAAAACAAAAAAD8/wMAAAACAAAAAAD9/wMAAAACAAAAAAD+/wMAAAACAAAAAAD//wMAAAACAAAAAAAAAAMAAAACAAAAAAABAAMAAAACAAAAAAAGAAMAAAADAAAAAAADAAMAAAACAAAAAAACAAMAAAACAAAAAAAEAAMAAAACAAAAAAAFAAMAAAACAAAAAAABAAIAAAAAAAQAAAACAAIAAAABAAQAAAD8//7/AAAEAAYAAAD8/wAAAAAEAAAAAAD9//7/AAAFAAYAAAD9/wAAAAAFAAAAAAD+//7/AAAGAAYAAAD+/wAAAAAFAAAAAAD//wAAAAAFAAAAAAAAAP//AAACAAQAAAAAAAAAAAAGAAAAAAABAP//AAACAAAAAAACAP//AAADAAQAAAAEAAEAAAAEAAYAAAAFAAEAAAAFAAYAAAAGAAEAAAAGAAYAAAA=")
-tile_set = SubResource("TileSet_ys2th")
-
 [node name="DeathLine" type="Area2D" parent="."]
 position = Vector2(102, 28)
 scale = Vector2(1.08071, 2.19111)
@@ -277,32 +273,38 @@ position = Vector2(6.47724, 35.142)
 scale = Vector2(253.688, 0.378592)
 shape = SubResource("WorldBoundaryShape2D_1dgru")
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+[node name="testParallaxBackground" type="ParallaxBackground" parent="."]
 
-[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="ParallaxLayer" type="ParallaxLayer" parent="testParallaxBackground"]
 motion_scale = Vector2(0.225, 0.225)
 
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
+[node name="Sprite2D" type="Sprite2D" parent="testParallaxBackground/ParallaxLayer"]
 position = Vector2(101, 16)
 scale = Vector2(0.72, 0.28)
 texture = ExtResource("3_5saiw")
 
-[node name="ParallaxLayer2" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="ParallaxLayer2" type="ParallaxLayer" parent="testParallaxBackground"]
 
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer2"]
+[node name="Sprite2D" type="Sprite2D" parent="testParallaxBackground/ParallaxLayer2"]
 position = Vector2(-21, -104)
 texture = ExtResource("4_otl2l")
 
-[node name="ParallaxLayer3" type="ParallaxLayer" parent="ParallaxBackground"]
+[node name="ParallaxLayer3" type="ParallaxLayer" parent="testParallaxBackground"]
 position = Vector2(0, 2)
 motion_scale = Vector2(0.78, 0.78)
 
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer3"]
+[node name="Sprite2D" type="Sprite2D" parent="testParallaxBackground/ParallaxLayer3"]
 position = Vector2(135, -104)
 texture = ExtResource("5_g2qav")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 scale = Vector2(1.207, 1.207)
 zoom = Vector2(5, 5)
+
+[node name="layerHolder" type="Node2D" parent="."]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="layerHolder"]
+tile_map_data = PackedByteArray("AAD5/wMAAAABAAAAAAD6/wMAAAACAAAAAAD7/wMAAAACAAAAAAD8/wMAAAACAAAAAAD9/wMAAAACAAAAAAD+/wMAAAACAAAAAAD//wMAAAACAAAAAAAAAAMAAAACAAAAAAABAAMAAAACAAAAAAAGAAMAAAADAAAAAAADAAMAAAACAAAAAAACAAMAAAACAAAAAAAEAAMAAAACAAAAAAAFAAMAAAACAAAAAAABAAIAAAAAAAQAAAACAAIAAAABAAQAAAD8//7/AAAEAAYAAAD8/wAAAAAEAAAAAAD9//7/AAAFAAYAAAD9/wAAAAAFAAAAAAD+//7/AAAGAAYAAAD+/wAAAAAFAAAAAAD//wAAAAAFAAAAAAAAAP//AAACAAQAAAAAAAAAAAAGAAAAAAABAP//AAACAAAAAAACAP//AAADAAQAAAAEAAEAAAAEAAYAAAAFAAEAAAAFAAYAAAAGAAEAAAAGAAYAAAA=")
+tile_set = SubResource("TileSet_ys2th")
 
 [connection signal="body_entered" from="DeathLine" to="Player" method="_on_area_2d_body_entered"]
